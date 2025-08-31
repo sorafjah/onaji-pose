@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>おなじポーズをしよう</title>
+    <!-- Tailwind CSSを読み込みます -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fontsから柔らかいフォントを読み込みます -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700&display=swap" rel="stylesheet">
+    <style>
+        /* iPadやスマートフォンで快適に遊べるように、いくつかのスタイルを追加します */
+        body {
+            /* 読み込んだ柔らかいフォントを適用します */
+            font-family: 'M PLUS Rounded 1c', 'Hiragino Sans', 'ヒラゴシック', sans-serif;
+            /* テキストの長押し選択を無効にして、誤操作を防ぎます */
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+        /* 絵文字を非常に大きく表示するためのスタイル */
+        .pose-display {
+            font-size: 20rem; /* iPadに最適なサイズ */
+            line-height: 1;
+            transition: transform 0.2s ease-in-out;
+        }
+        /* ボタンを無効にしたときのスタイル */
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        /* スマートフォンなど、画面が小さい場合に絵文字サイズを調整します */
+        @media (max-width: 768px) {
+            .pose-display {
+                font-size: 15rem;
+            }
+        }
+        @media (max-width: 480px) {
+            .pose-display {
+                font-size: 10rem;
+            }
+        }
+    </style>
+</head>
+<body class="bg-blue-50">
+    <div class="min-h-screen flex flex-col items-center justify-center text-center p-4">
+        
+        <!-- タイトルのサイズを小さく、色を薄くしました -->
+        <h1 class="text-2xl md:text-3xl font-bold text-blue-600 mb-8">おなじポーズをしよう</h1>
+        
+        <!-- 絵文字のポーズがここに表示されます -->
+        <div id="poseDisplay" class="pose-display h-80 md:h-96 flex items-center justify-center text-gray-800">
+             <!-- 最初は手を振る絵文字を表示します -->
+             <span>🤗</span>
+        </div>
+
+        <!-- ボタンのコンテナ -->
+        <div class="flex space-x-4 mt-4">
+            <!-- スタート/次へボタン -->
+            <button id="actionButton" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 px-12 rounded-full text-2xl transition duration-300 ease-in-out transform hover:scale-105 focus:outline-none shadow-lg">
+                スタート
+            </button>
+            <!-- 自動ボタン -->
+            <button id="autoButton" class="bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-12 rounded-full text-2xl transition duration-300 ease-in-out transform hover:scale-105 focus:outline-none shadow-lg">
+                自動
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // HTMLの要素を取得します
+        const poseDisplay = document.getElementById('poseDisplay');
+        const actionButton = document.getElementById('actionButton');
+        const autoButton = document.getElementById('autoButton');
+
+        // 上半身のポーズを表す絵文字のリスト（手だけのものを除外）
+        const poses = [
+            '🤷‍♀️', '🙋‍♂️', '🤦‍♀️', '🙆‍♂️', '🙅‍♀️', '💁‍♂️', '🤗', '🤔', 
+            '🤷', '🙋', '🤦', '🙆', '🙅', '💁'
+        ];
+        
+        let gameStarted = false; // ゲームが開始されたかどうかを追跡する変数
+        let autoPlayInterval = null; // 自動再生のインターバルIDを保存する変数
+
+        // ランダムなポーズを表示する関数
+        function showRandomPose() {
+            const randomIndex = Math.floor(Math.random() * poses.length);
+            poseDisplay.textContent = poses[randomIndex];
+            poseDisplay.style.transform = 'scale(0.9)';
+            setTimeout(() => {
+                poseDisplay.style.transform = 'scale(1)';
+            }, 100);
+        }
+
+        // ゲームを開始する関数
+        function startGame() {
+            if (!gameStarted) {
+                gameStarted = true;
+                actionButton.textContent = 'つぎへ';
+                showRandomPose();
+            }
+        }
+
+        // 「スタート/つぎへ」ボタンがクリックされたときの処理
+        actionButton.addEventListener('click', () => {
+            if (!gameStarted) {
+                startGame();
+            } else {
+                showRandomPose();
+            }
+        });
+
+        // 「自動」ボタンがクリックされたときの処理
+        autoButton.addEventListener('click', () => {
+            startGame(); // ゲームが始まっていなければ開始
+
+            if (autoPlayInterval) {
+                // 自動再生中の場合：停止する
+                clearInterval(autoPlayInterval);
+                autoPlayInterval = null;
+                autoButton.textContent = '自動';
+                // ボタンの色をオレンジから緑に戻します
+                autoButton.classList.remove('bg-orange-500', 'hover:bg-orange-600');
+                autoButton.classList.add('bg-green-500', 'hover:bg-green-600');
+                actionButton.disabled = false; // 「つぎへ」ボタンを有効化
+            } else {
+                // 停止中の場合：自動再生を開始する
+                showRandomPose(); // すぐに1回表示
+                // 2秒ごとにポーズを更新します
+                autoPlayInterval = setInterval(showRandomPose, 2000); 
+                autoButton.textContent = 'ストップ';
+                // ボタンの色を緑から明るいオレンジに変更します
+                autoButton.classList.remove('bg-green-500', 'hover:bg-green-600');
+                autoButton.classList.add('bg-orange-500', 'hover:bg-orange-600');
+                actionButton.disabled = true; // 「つぎへ」ボタンを無効化
+            }
+        });
+    </script>
+</body>
+</html>
+
